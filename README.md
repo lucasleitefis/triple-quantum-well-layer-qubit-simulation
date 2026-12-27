@@ -1,59 +1,39 @@
-# Layer-qubit simulations in a triple quantum well
+# Triple Quantum Well Layer Qubit — 27 December 2026
 
-**Base package:** 10 December 2026 · **numerical addenda:** 21–27 December 2026 · **documentation:** 27 December 2026  
-**Authors:** L. B. O. Leite and R. N. Costa Filho  
-**Historical repository name:** `trilayer-2deg-qubit-simulation`
+**Referee reproduction package**  
+**Authors:** Lucas Bezerra de Oliveira Leite and Raimundo Nonato Costa Filho  
+**Release date:** 27 December 2026  
+**ZIP filename:** `triple quantum well layer qubit 2026-12-27.zip`
 
-This repository preserves the computational package prepared on 10 December 2026 and adds the diagnostic and reproduction scripts used in the subsequent checks from 21–27 December. The latest scientific framing of the paper is **a single electron in a triple quantum well**, with the logical qubit encoded in the outer layers. The older repository name is retained for source-lineage continuity.
+This is a deliberately curated code-and-data package for checking the calculations associated with the triple-quantum-well layer-qubit study. It keeps the active production routes and the post-review numerical checks, while removing historical copies, intermediate scripts, debugging branches, and unrelated exploratory calculations.
 
-> **Important scope note.** The ZIP inspected for this update does not contain a `manuscript/` directory, the REVTeX source, the paper PDF, or the final Supplemental Material. Earlier figure PDFs are retained under `paper_assets/figures/`, but they do not replace the updated manuscript. This is therefore a source-code and data archive — not a self-contained distribution of the current paper and not a package that should be described as fully rebuilding the final manuscript.
+## Scope and important limitation
 
-## Contents
+The physical system is a single electron in a triple quantum well. The layer basis is \(|1\rangle, |2\rangle, |3\rangle\), and the logical qubit is encoded in the outer layers, \(|0\rangle\equiv|1\rangle\) and \(|1\rangle\equiv|3\rangle\). The package includes both the free-packet spatial calculation and the harmonically confined comparison.
 
-- **10 December historical base:** solvers and reference data for the full 3×3 model, coherent dynamics, spatial propagation, tomography, harmonic confinement, figures, and the T1–T11 audit. The original 23 September 2026 ZIP is preserved in `archive/baseline_2026-09-23/`.
-- **21–27 December additions:** six diagnostic/reproduction scripts listed in `docs/POST_REVIEW_ADDITIONS_2026-12-27.md` and summarized below.
-- **Recent data:** reference results for the corrected full-3×3 Figure 8 purity and A4 temporal sensitivity under `data/post_review/`.
-- **Documentation:** provenance, data catalog, SHA-256 manifests, reproduction maps, and audit reports.
-- **Historical static figures:** PDFs under `paper_assets/figures/`. They belong to the earlier package and must be checked against the current manuscript before editorial use.
+**The current post-V3 manuscript and final Supplemental Material are not included in the supplied source archive.** Accordingly, this ZIP is a code/data reproduction package, not a self-contained copy of the paper and not a claim that every final manuscript table or page can be rebuilt from this ZIP alone. The manuscript and final Supplemental Material should accompany it as separate files when sent to referees.
 
-## Physical model
+## What was retained
 
-The layer states are \(|1\rangle, |2\rangle, |3\rangle\), and the logical states are \(|0\rangle\equiv|1\rangle\) and \(|1\rangle\equiv|3\rangle\). The central layer is detuned and mediates the effective coupling. In the perturbed propagation, the spatial potential acts on layer 1 and the full local Hamiltonian is retained:
+There are **21 Python scripts** in this curated release.
 
-\[
-H_{\mathrm{layer}}(x)=\begin{pmatrix}
-U_1+V(x)&\Delta_{12}&0\\
-\Delta_{12}&U_2&\Delta_{23}\\
-0&\Delta_{23}&U_3
-\end{pmatrix},\qquad
-V(x)=V_0\exp\!\left[-\frac{(x-x_0)^2}{2w^2}\right].
-\]
+| Scientific task | Essential source files | What a referee can check |
+|---|---|---|
+| Homogeneous coherent dynamics | `simulations/coherent/coherent_layer_qubit_dynamics.py`; `figures/fig02_coherent_dynamics/fig02_coherent_full3x3_vs_effective2x2.py` | Full 3×3 evolution, effective 2×2 comparison, and coherent reference figure. |
+| Gate robustness and effective model | `figures/fig04_x_gate_detuning/fig04_x_gate_detuning_robustness.py`; `figures/fig04_effective_model/effective_model_validity_vs_U2_Delta.py` | Dependence on detuning and validity of the effective description. |
+| Universal control sequence | `figures/fig06-07_universal_control/xz_control_sequence.py` | Z–X–Z control profiles and the generated control report. |
+| Tomography | `simulations/tomography/solve_fig03_fig11_tomography.py`; `figures/fig03-11_tomography/render_fig03_fig11_tomography.py` | Homogeneous and perturbed tomography datasets and their visual reconstruction. |
+| Free spatial wavepacket | `simulations/perturbation/a7_sweep_x0_10000nm.py`; `simulations/perturbation/export_individual_x0_runs.py`; `figure_rebuilds/render_fig08_coherence_from_a7_raw.py`; plotting helper `figures/fig09_coherence/coherence_phase_dispersion_reference.py` | Full 3×3 layer propagation, spatially induced dephasing/coherence, and the archived 10 μm reference trace. |
+| Harmonic confinement | `simulations/confined/trilayer_harmonic_control.py`; `figures/fig10_confinement/plot_fig10_confined_recovery.py` | Perturbed and homogeneous confined runs, plus comparison of their reduced-layer coherence and purity. |
+| Corrected full-3×3 eta sweep | `figures/fig08_corrected_full3x3/Figure8_full_3x3_purity_revtex_matched.py`; `figures/fig08_corrected_full3x3/Figure8_plotter_revtex_matched.py` | Complete reduced 3×3 density matrix and \(\mathrm{Tr}(\rho_{\rm layer}^2)\); the outer 2×2 block is diagnostic only. |
+| Extended eta diagnostic | `figures/fig08_perturbation/eta_saturation_test.py` | Extended eta scan retained as a supplementary check. It is not a substitute for the corrected production calculation above. |
+| Post-review A4 and timing checks | `validation/post_review/eta_valley/A4_PhysicaE_eta_valley.py`; `validation/post_review/eta_valley/a4_temporal_corrected_both_centers.py`; `validation/post_review/temporal_gate_diagnostics/verificacao_tpi_exato.py`; `validation/post_review/temporal_gate_diagnostics/diagnostico_FX_ciclo_41fs.py`; `validation/implementation_checks/eta4_effective_propagator_equivalence.py` | A4 eta-valley scan, temporal sensitivity, nominal versus exact spectral pi time, fast-cycle sampling, and analytic/spectral effective-propagator equivalence. |
 
-A reference point used in several diagnostics is \(\Delta_{12}=\Delta_{23}=5\,\mathrm{meV}\), \(U_2=100\,\mathrm{meV}\), \(U_1=U_3=0\), \(\Delta_{13}=0\), and \(m^*=0.067m_e\), for which \(|J|=\Delta^2/U_2=0.25\,\mathrm{meV}\).
-
-## Numerical additions after 21 December
-
-| File | Purpose |
-|---|---|
-| `validation/post_review/temporal_gate_diagnostics/verificacao_tpi_exato.py` | Compares the nominal gate time with the exact spectral \(\pi\)-time while reusing the canonical coherent solver. The solver path is repository-relative. |
-| `validation/post_review/temporal_gate_diagnostics/diagnostico_FX_ciclo_41fs.py` | Densely samples \(F_X(t)=P_3(t)\) around the approximately 41 fs fast cycle without redefining the canonical Hamiltonian or propagator. |
-| `validation/post_review/eta_valley/A4_PhysicaE_eta_valley.py` | Standalone A4 implementation: full 3×3 Hamiltonian, exact 2D→1D factorization for the stated separable geometry, five cases, and local refinement of the \(\eta\) minimum. Includes `--self-test`. |
-| `validation/post_review/eta_valley/a4_temporal_corrected_both_centers.py` | A4 temporal sensitivity for the five parameter sets using symmetric Strang propagation; calculates the one-cycle mean centered on nominal \(t_X\) and, as a check, the mean centered on the exact \(\pi\)-time. The output directory is configurable with `--outdir`. |
-| `figures/fig08_corrected_full3x3/Figure8_full_3x3_purity_revtex_matched.py` | Recalculates the Figure 8 sweep using the complete 3×3 reduced layer density matrix and purity \(\mathrm{Tr}(\rho_{\mathrm{layer}}^2)\). The outer 2×2-block purity is retained only as a diagnostic. |
-| `figures/fig08_corrected_full3x3/Figure8_plotter_revtex_matched.py` | Recreates the paper-matched PDF/PNG typography and geometry from the validated CSV; it does not rerun the dynamics. |
-
-Supporting reports and reference data for these checks are stored under `data/post_review/` and `validation/post_review/`. File-level provenance is documented in `docs/POST_REVIEW_ADDITIONS_2026-12-27.md`.
-
-### Interpretation limits
-
-- The A4 scan supports the qualitative persistence of a valley in the five tested parameter sets; it does not establish a universal value of \(\eta_{\min}\) or, by itself, identify a unique microscopic mechanism.
-- The A4 temporal mean is computed for the initial preparation \(|1\rangle\), with \(F_X(t)=P_3(t)\). It is not an average gate fidelity over all logical states. The report retains the average centered on nominal \(t_X\) as the primary A4 convention; the exact-\(\pi\)-centered mean is an additional check.
-- The 2D→1D reduction used in the new scripts is exact only under the stated assumptions: an x-only potential, a separable initial packet, and identical kinetic terms in all three layers.
-- The gate-time diagnostics use the homogeneous benchmark of the coherent solver. They must not be confused with a perturbed simulation or an average gate fidelity.
+The `data/` directory contains only reference inputs and compact outputs needed by the retained plotters or useful for direct numerical comparison. It is not a duplicate of the full development archive.
 
 ## Installation
 
-Use Python 3.10 or newer. Install the declared dependencies with:
+Use Python 3.10 or newer. From this directory:
 
 ```bash
 python3 -m venv .venv
@@ -62,29 +42,118 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-`NumPy` is required. `SciPy` accelerates some FFT operations; `Matplotlib` is required for plots; `pandas` is used by the standalone Figure 8 renderer. The RevTeX-matched Figure 8 renderer sets `text.usetex=True` and therefore also requires a working LaTeX installation with `amsmath` and Computer Modern fonts.
+Dependencies: NumPy, SciPy, Matplotlib, and pandas. The RevTeX-matched Figure 8 renderer and the extended eta plotting routine use Matplotlib's `text.usetex=True`; those particular figure-generation commands also require a working LaTeX installation with `amsmath` and Computer Modern fonts.
 
-## Quick tests and reproduction
+## Quick integrity and software checks
 
-Run the following commands from the repository root:
+Run from the package root:
 
 ```bash
-# Internal test of the optimized A4 propagator
+python -m compileall -q simulations figures figure_rebuilds validation
 python validation/post_review/eta_valley/A4_PhysicaE_eta_valley.py --self-test
-
-# Nominal versus exact spectral gate-time check
 python validation/post_review/temporal_gate_diagnostics/verificacao_tpi_exato.py
-
-# Dense sampling around the fast (~41 fs) cycle
-python validation/post_review/temporal_gate_diagnostics/diagnostico_FX_ciclo_41fs.py \
-  --points 4001 --output-dir reproduction_output/FX_cycle_41fs
-
-# Reduced Figure 8 software test (not publication data)
 python figures/fig08_corrected_full3x3/Figure8_full_3x3_purity_revtex_matched.py \
   --quick --outdir reproduction_output/fig08_quick
 ```
 
-The full A4 and Figure 8 reproductions are more computationally demanding. Use separate output directories to preserve the included reference data:
+The `--quick` Figure 8 run is only a software smoke test. It is not publication data and must not be used to replace the production CSV.
+
+## Reproduction routes
+
+All commands below are run from the package root. Use new output folders under `reproduction_output/` so that the archived reference data remain unchanged.
+
+### 1. Homogeneous coherent dynamics
+
+```bash
+python simulations/coherent/coherent_layer_qubit_dynamics.py
+python figures/fig02_coherent_dynamics/fig02_coherent_full3x3_vs_effective2x2.py \
+  --data simulations/coherent/coherent_layer_qubit_dynamics_data.npz \
+  --output-dir reproduction_output/fig02
+```
+
+### 2. Gate robustness, effective model, and universal control
+
+```bash
+python figures/fig04_x_gate_detuning/fig04_x_gate_detuning_robustness.py
+python figures/fig04_effective_model/effective_model_validity_vs_U2_Delta.py
+python figures/fig06-07_universal_control/xz_control_sequence.py
+```
+
+These scripts write their results into their respective source subdirectories. Keep those generated output folders separate from the distributed source tree when comparing multiple runs.
+
+### 3. Tomography
+
+```bash
+python simulations/tomography/solve_fig03_fig11_tomography.py \
+  --outdir reproduction_output/tomography_data
+python figures/fig03-11_tomography/render_fig03_fig11_tomography.py \
+  --fig3-input reproduction_output/tomography_data/fig03_unperturbed_tomography_3x3.npz \
+  --fig11-input reproduction_output/tomography_data/fig11_10000nm_tomography.npz \
+  --output-dir reproduction_output/tomography_figures
+```
+
+The archived inputs are also supplied in `data/tomography/`; the renderer defaults to those files when no input paths are provided.
+
+### 4. Free spatial wavepacket and coherence
+
+Production reference settings for the long-box calculation are \(V_0=5\) meV, \(x_0=40\) nm, \(w=10\) nm, \(\sigma=15\) nm, \(L_x=10\,000\) nm, \(N_x=3200\), \(\Delta t=0.5\) fs, and a 20 ps observation window:
+
+```bash
+python simulations/perturbation/a7_sweep_x0_10000nm.py \
+  --x0-list 40 --v0 5 --width 10 --sigma 15 \
+  --nx 3200 --lx 10000 --dt 0.5 --tmax-ps 20 \
+  --outdir reproduction_output/a7_x0_40
+
+python simulations/perturbation/export_individual_x0_runs.py \
+  reproduction_output/a7_x0_40/a7_x0_sweep_data.npz \
+  reproduction_output/a7_x0_40/individual
+```
+
+The renderer `figure_rebuilds/render_fig08_coherence_from_a7_raw.py` uses the archived 10 μm reference NPZ in `data/manuscript_figures/`. It validates the grid and stored RMSE before drawing. To render the new run instead, first place the exported `x0_40nm/a7_x0_raw.npz` at a separate copy of the renderer's expected input path or adapt the `RAW` path in a working copy; do not overwrite the archived reference input.
+
+This 2D-to-1D reduction is exact only for the stated separable initial packet, x-only potential, and layer-independent separable kinetic operator. It is not claimed for arbitrary y-dependent or nonseparable setups.
+
+### 5. Harmonic confinement
+
+The following pair reproduces the stored perturbed/control comparison with identical trap and spatial parameters:
+
+```bash
+python simulations/confined/trilayer_harmonic_control.py \
+  --hwo 2.5 --V0 5 --x0 40 --width 10 --L 800 --N 512 \
+  --dt 0.5 --tmax 20 --stride 10 \
+  --outdir reproduction_output/confined/perturbed --tag perturbed
+
+python simulations/confined/trilayer_harmonic_control.py \
+  --hwo 2.5 --V0 0 --x0 40 --width 10 --L 800 --N 512 \
+  --dt 0.5 --tmax 20 --stride 10 \
+  --outdir reproduction_output/confined/control --tag control
+
+python figures/fig10_confinement/plot_fig10_confined_recovery.py \
+  --perturbed reproduction_output/confined/perturbed/results/perturbed.npz \
+  --control reproduction_output/confined/control/results/control.npz \
+  --outdir reproduction_output/confined/figures
+```
+
+The distributed `data/confined/` NPZ files are reference runs and can be plotted directly without repeating propagation.
+
+### 6. Corrected full-3×3 eta sweep
+
+```bash
+python figures/fig08_corrected_full3x3/Figure8_full_3x3_purity_revtex_matched.py \
+  --outdir reproduction_output/fig08_full3x3
+```
+
+To recreate only the figure from the archived, corrected CSV:
+
+```bash
+python figures/fig08_corrected_full3x3/Figure8_plotter_revtex_matched.py \
+  --csv data/post_review/figure8_full3x3/figure8_eta_sweep_full_3x3.csv \
+  --outdir reproduction_output/fig08_from_reference
+```
+
+The reported purity is calculated from the complete reduced 3×3 layer density matrix. The unnormalized outer-layer 2×2 block is retained only as a diagnostic.
+
+### 7. A4 eta valley and temporal sensitivity
 
 ```bash
 python validation/post_review/eta_valley/A4_PhysicaE_eta_valley.py \
@@ -92,40 +161,34 @@ python validation/post_review/eta_valley/A4_PhysicaE_eta_valley.py \
 
 python validation/post_review/eta_valley/a4_temporal_corrected_both_centers.py \
   --outdir reproduction_output/A4_temporal
-
-python figures/fig08_corrected_full3x3/Figure8_full_3x3_purity_revtex_matched.py \
-  --outdir reproduction_output/fig08_full3x3
 ```
 
-To rebuild only the paper-matched figure from an existing CSV:
+The archived temporal summary and report are in `data/post_review/a4_temporal_sensitivity/`. The report's one-fast-cycle averages refer to the initial state \(|1\rangle\), with \(F_X(t)=P_3(t)\); they are not Haar-averaged or state-averaged gate fidelities. The A4 scan covers the five documented parameter cases and does not establish a universal value of the valley location.
+
+### 8. Timing and effective-propagator checks
 
 ```bash
-python figures/fig08_corrected_full3x3/Figure8_plotter_revtex_matched.py \
-  --csv reproduction_output/fig08_full3x3/figure8_eta_sweep_full_3x3.csv \
-  --outdir reproduction_output/fig08_plot
+python validation/post_review/temporal_gate_diagnostics/verificacao_tpi_exato.py
+python validation/post_review/temporal_gate_diagnostics/diagnostico_FX_ciclo_41fs.py \
+  --points 4001 --output-dir reproduction_output/FX_cycle_41fs
+python validation/implementation_checks/eta4_effective_propagator_equivalence.py \
+  --outdir reproduction_output/implementation_validation_eta4
 ```
 
-See `docs/REPRODUCTION_WORKFLOWS.md` and the maps under `docs/` for the historical 10 December workflows. Instructions requiring `manuscript/` cannot be run with this ZIP because that directory is not present.
+The temporal diagnostics use the homogeneous coherent benchmark; they are not perturbed spatial simulations. The analytic/spectral equivalence test uses the separable x-only setup stated in its source docstring.
 
-## Not included
+## Deliberately excluded from this minimal release
 
-- The REVTeX source and PDF of the paper updated after Referee Report V3.
-- The source and PDF of the final Supplemental Material.
-- A new standalone script to reconstruct Tables S1/S2 of the final Supplemental Material. The box-size/boundary diagnostics retained there belong to the project's earlier computational history.
-- Phase 2 exploratory calculations (two-dimensional asymmetry sweeps, \((d,q)\) maps, etc.) that were not incorporated into the current paper's claims.
+The following were removed from the original development ZIP because they are not needed for the selected production routes: duplicate copies of active scripts; the September 2026 baseline and intermediate historical scripts; source snapshots and patch/diff files; exploratory echo/inversion branches; local-freezing and flux sweeps; debugging/implementation variants superseded by the selected solver; the older static figure PDFs; build artifacts; and intermediate raw audit checkpoints.
 
-`A4_eta_valley_reproduction_report.md` records the five-case reproduction made with the earlier A3 solver; it is kept as a results record and must not be presented as output generated by the newly included standalone script. The temporal-sensitivity report and CSV, by contrast, accompany the corrected symmetric-Strang implementation identified by their filenames.
+The extended eta-saturation script and its reference CSVs are retained as an optional diagnostic. The post-review corrected full-3×3 Figure 8 calculation remains the preferred production route for the main eta/purity result.
 
-## Citation, DOI, and license
+## Integrity, provenance, and reuse
 
-`CITATION.cff` contains the package citation metadata. This ZIP does not assert a public DOI. No software license has been selected on behalf of both authors; see `LICENSE_STATUS.md` before redistribution or reuse. The absence of an explicit license does not constitute an open-source license.
-
-## Package integrity
-
-`MANIFEST_SHA256.csv` lists the included files and SHA-256 hashes; `DATA_CATALOG.csv` catalogs files under `data/`. After local changes, rebuild them with:
+`MANIFEST_SHA256SUMS.txt` contains SHA-256 hashes for all distributed files except the manifest itself. Verify from this directory with:
 
 ```bash
-python tools/build_manifests.py
+sha256sum -c MANIFEST_SHA256SUMS.txt
 ```
 
-`tools/verify_release.py --code-data-only` checks the data, Python syntax, required post-review scripts, and SHA-256 hashes without requiring the manuscript. Running it without this option invokes the legacy full-release check, which requires `manuscript/` files absent from this ZIP and therefore will not pass for this partial archive.
+`PROVENANCE.md` describes the source archive and curation. `CITATION.cff` supplies citation metadata. No software license has been approved for this release; see `LICENSE_STATUS.md` before redistribution or reuse.
